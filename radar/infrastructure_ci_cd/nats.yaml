@@ -1,0 +1,46 @@
+name: NATS
+blip:
+  - date: 2026-12-21
+    ring: ASSESS
+description: |
+  [NATS](https://nats.io) is a lightweight, high-performance messaging system for cloud, edge and device
+  communication. It supports publish/subscribe, request/reply and queue groups over a single small server binary.
+
+  [JetStream](https://docs.nats.io/nats-concepts/jetstream) adds persistence to NATS: replayable streams,
+  durable consumers, at-least-once delivery, message deduplication and key/value and object stores.
+  Leaf nodes let a local NATS server in a store or on a device connect to a cloud cluster and keep working
+  while offline.
+rationale: |
+  We are assessing NATS with JetStream for distributing master data from the cloud to stores and devices.
+  Our cloud messaging platforms are not built for this: Kafka is a cloud streaming backbone, and Pub/Sub
+  has no edge or offline story.
+
+  Key aspects we want to evaluate:
+
+  - **Edge and offline**: leaf nodes and replayable streams let stores and devices catch up after
+    being offline, without bespoke sync code.
+  - **Replay and recovery**: state can be rebuilt from any stage by replaying a stream from the cloud,
+    or from the source Kafka topic through a sink connector.
+  - **Footprint**: a single small binary that runs in the cloud on GKE and on store hardware.
+  - **Operations**: we run NATS ourselves, so clustering, monitoring, upgrades and security
+    (accounts, JWT credentials) are our responsibility.
+
+  NATS is for distribution only, not a replacement for our cloud messaging:
+
+    * Use Pub/Sub as the general purpose message platform between cloud services
+    * Use Kafka where stream processing or ordering is needed in the cloud
+    * Apply data received over NATS to a local database and serve lookups from there,
+      not from NATS key/value stores
+license:
+  open-source:
+    name: Apache-2.0
+    link: https://github.com/nats-io/nats-server/blob/main/LICENSE
+tags:
+  - messaging
+  - pubsub
+  - edge
+  - streaming
+related:
+  - infrastructure_ci_cd/pubsub.yaml
+  - data_management/kafka.yaml
+  - infrastructure_ci_cd/vernemq.yaml
